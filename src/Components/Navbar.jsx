@@ -5,11 +5,46 @@ export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("home");
 
-  // ⭐ THEME STATE
-  const [darkMode, setDarkMode] = useState(
-    localStorage.getItem("theme") !== "light"
+    // ⭐ THEME STATE
+    const [darkMode, setDarkMode] = useState(
+      localStorage.getItem("theme") !== "light"
+    );
+const toggleTheme = async (e) => {
+  // Center of the theme switch
+  const rect = e.currentTarget.getBoundingClientRect();
+  const x = rect.left + rect.width / 2;
+  const y = rect.top + rect.height / 2;
+
+  if (!document.startViewTransition) {
+    setDarkMode((prev) => !prev);
+    return;
+  }
+
+  const transition = document.startViewTransition(() => {
+    setDarkMode((prev) => !prev);
+  });
+
+  await transition.ready;
+
+  const endRadius = Math.hypot(
+    Math.max(x, window.innerWidth - x),
+    Math.max(y, window.innerHeight - y)
   );
 
+  document.documentElement.animate(
+    {
+      clipPath: [
+        `circle(0px at ${x}px ${y}px)`,
+        `circle(${endRadius}px at ${x}px ${y}px)`,
+      ],
+    },
+    {
+      duration: 700,
+      easing: "ease-in-out",
+      pseudoElement: "::view-transition-new(root)",
+    }
+  );
+};
   /* =========================
      NAVIGATION SCROLL
   ========================== */
@@ -121,9 +156,14 @@ export default function Navbar() {
     type="checkbox"
     id="theme-toggle"
     checked={darkMode}
-    onChange={() => setDarkMode(!darkMode)}
+    readOnly
   />
-  <label htmlFor="theme-toggle" className="switch">
+
+  <label
+    htmlFor="theme-toggle"
+    className="switch"
+    onClick={toggleTheme}
+  >
     <span className="icon sun">☀️</span>
     <span className="icon moon">🌙</span>
   </label>
